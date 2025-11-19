@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Zeitfresser-Check</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #1f2937;
+      --radius: 10px;
+      --input-bg: #020617;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 50%, #000 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      background: linear-gradient(145deg, #020617, #020617 55%, #022c22 100%);
+      border-radius: 18px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(18px);
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        padding: 30px;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 10px 18px;
+      margin-bottom: 22px;
+      justify-content: space-between;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 span.badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hint-chip {
+      font-size: 0.8rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .hint-chip strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .input-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius);
+      padding: 16px 16px 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .input-card {
+        padding: 18px;
+      }
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(110px, 130px) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .input-row {
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr);
+        grid-template-rows: auto auto;
+      }
+      .input-row button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="number"]::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.5);
+      background: #020617;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      padding: 8px 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-icon {
+      font-size: 1.1rem;
+    }
+
+    .table-card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.16), transparent 58%);
+    }
+
+    .table-header h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    .table-header span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .table-wrapper {
+      max-height: 310px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.7) transparent;
+    }
+
+    .table-wrapper::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .table-wrapper::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.6);
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    thead {
+      background: rgba(15, 23, 42, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.85);
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    td:first-child {
+      font-weight: 500;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    tr:hover td {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .col-name {
+      min-width: 150px;
+    }
+
+    .col-min {
+      min-width: 80px;
+    }
+
+    .col-small {
+      min-width: 90px;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--danger);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      font-size: 0.75rem;
+      box-shadow: none;
+    }
+
+    .btn-delete:hover {
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px 8px;
+      background: radial-gradient(circle at right, rgba(34, 197, 94, 0.12), transparent 60%);
+    }
+
+    .summary-main {
+      font-size: 0.9rem;
+    }
+
+    .summary-main strong {
+      color: var(--accent);
+    }
+
+    .summary-tagline {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .highlight-pill {
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      color: #bbf7d0;
+    }
+
+    .empty-state {
+      padding: 16px 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .empty-state span {
+      color: var(--accent);
+    }
+
+    .unit-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="title-group">
+        <h1>
+          Zeitfresser-Check
+          <span class="badge">PWA</span>
+        </h1>
+        <p class="subtitle">
+          Trage ein, wie viele Minuten pro Tag du mit Dingen verbringst – und sieh, wie viele
+          <strong>ganze Tage</strong> deines Jahres dabei draufgehen.
+        </p>
+      </div>
+      <div class="hint-chip">
+        💡 <span>Typische Zeitfresser: <strong>Social Media, Pendeln, TV, Rauchen</strong></span>
+      </div>
+    </header>
+
+    <section class="input-card">
+      <div class="input-row">
+        <div class="field-group">
+          <label for="activityName">Aktivität</label>
+          <input
+            type="text"
+            id="activityName"
+            placeholder="z. B. Instagram, Pendeln, YouTube"
+          />
+        </div>
+        <div class="field-group">
+          <label for="minutesPerDay">Minuten pro Tag</label>
+          <input
+            type="number"
+            id="minutesPerDay"
+            placeholder="z. B. 30"
+            min="1"
+          />
+        </div>
+        <button class="btn-primary" id="addActivityBtn">
+          <span class="btn-icon">➕</span>
+          <span>Aktivität hinzufügen</span>
+        </button>
+      </div>
+      <p class="unit-note">
+        Die Berechnung basiert auf <strong>365 Tagen pro Jahr</strong> und einem
+        <strong>30-Tage-Monat</strong>.
+      </p>
+    </section>
+
+    <section class="table-card">
+      <div class="table-header">
+        <h2>Deine Zeitfresser</h2>
+        <span id="activityCountLabel">Noch keine Einträge</span>
+      </div>
+
+      <div class="table-wrapper" id="tableWrapper">
+        <div class="empty-state" id="emptyState">
+          ✍️ <span>Füge oben deine erste Aktivität hinzu</span> – du wirst überrascht sein, wie viel Lebenszeit darin steckt.
+        </div>
+        <table id="activitiesTable" style="display: none;">
+          <thead>
+            <tr>
+              <th class="col-name">Aktivität</th>
+              <th class="col-min">Min/Tag</th>
+              <th class="col-small">Std/Woche</th>
+              <th class="col-small">Std/Monat</th>
+              <th class="col-small">Tage/Jahr</th>
+              <th class="col-small">Tage/10 Jahre</th>
+              <th class="col-small"></th>
+            </tr>
+          </thead>
+          <tbody id="activitiesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="summary-bar" id="summaryBar" style="display: none;">
+        <div class="summary-main">
+          Insgesamt verbringst du mit diesen Aktivitäten etwa
+          <strong><span id="totalHoursPerYear">0</span> Stunden</strong>
+          bzw.
+          <strong><span id="totalDaysPerYear">0</span> Tage</strong>
+          pro Jahr.
+        </div>
+        <div class="summary-tagline">
+          <span class="highlight-pill">
+            🎯 Schon 30 Minuten pro Tag entsprechen über 7 Tagen pro Jahr.
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const activityNameInput = document.getElementById("activityName");
+    const minutesPerDayInput = document.getElementById("minutesPerDay");
+    const addActivityBtn = document.getElementById("addActivityBtn");
+    const activitiesTable = document.getElementById("activitiesTable");
+    const activitiesBody = document.getElementById("activitiesBody");
+    const emptyState = document.getElementById("emptyState");
+    const summaryBar = document.getElementById("summaryBar");
+    const totalHoursPerYearEl = document.getElementById("totalHoursPerYear");
+    const totalDaysPerYearEl = document.getElementById("totalDaysPerYear");
+    const activityCountLabel = document.getElementById("activityCountLabel");
+
+    let activities = [];
+
+    function addActivity() {
+      const name = activityNameInput.value.trim();
+      const minutesPerDay = Number(minutesPerDayInput.value);
+
+      if (!name || !minutesPerDay || minutesPerDay <= 0) {
+        alert("Bitte gib eine Aktivität und eine Minutenanzahl pro Tag größer als 0 ein.");
+        return;
+      }
+
+      activities.push({
+        id: Date.now(),
+        name,
+        minutesPerDay
+      });
+
+      activityNameInput.value = "";
+      minutesPerDayInput.value = "";
+      activityNameInput.focus();
+
+      renderActivities();
+    }
+
+    function deleteActivity(id) {
+      activities = activities.filter(a => a.id !== id);
+      renderActivities();
+    }
+
+    function renderActivities() {
+      if (activities.length === 0) {
+        activitiesTable.style.display = "none";
+        emptyState.style.display = "block";
+        summaryBar.style.display = "none";
+        activityCountLabel.textContent = "Noch keine Einträge";
+        return;
+      }
+
+      activitiesTable.style.display = "table";
+      emptyState.style.display = "none";
+      summaryBar.style.display = "flex";
+
+      activityCountLabel.textContent =
+        activities.length === 1
+          ? "1 Aktivität"
+          : activities.length + " Aktivitäten";
+
+      activitiesBody.innerHTML = "";
+      let totalMinutesPerDay = 0;
+
+      activities.forEach(activity => {
+        const { id, name, minutesPerDay } = activity;
+        totalMinutesPerDay += minutesPerDay;
+
+        const hoursPerWeek = (minutesPerDay / 60) * 7;
+        const hoursPerMonth = (minutesPerDay / 60) * 30;
+        const daysPerYear = (minutesPerDay * 365) / (60 * 24);
+        const daysPerTenYears = daysPerYear * 10;
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td class="col-name">${name}</td>
+          <td class="col-min">${minutesPerDay.toFixed(0)}</td>
+          <td class="col-small">${hoursPerWeek.toFixed(1)}</td>
+          <td class="col-small">${hoursPerMonth.toFixed(1)}</td>
+          <td class="col-small">${daysPerYear.toFixed(1)}</td>
+          <td class="col-small">${daysPerTenYears.toFixed(1)}</td>
+          <td class="col-small">
+            <button class="btn-delete" onclick="deleteActivity(${id})">Löschen</button>
+          </td>
+        `;
+
+        activitiesBody.appendChild(tr);
+      });
+
+      const totalHoursPerYear = (totalMinutesPerDay * 365) / 60;
+      const totalDaysPerYear = totalHoursPerYear / 24;
+
+      totalHoursPerYearEl.textContent = totalHoursPerYear.toFixed(0);
+      totalDaysPerYearEl.textContent = totalDaysPerYear.toFixed(1);
+    }
+
+    addActivityBtn.addEventListener("click", addActivity);
+
+    minutesPerDayInput.addEventListener("keyup", (event) => {
+      if (event.key === "Enter") {
+        addActivity();
+      }
+    });
+
+    activityNameInput.addEventListener("keyup", (event) => {
+      if (event.key === "Enter") {
+        minutesPerDayInput.focus();
+      }
+    });
+
+    // PWA: Service Worker registrieren
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch((err) => {
+          console.warn("Service Worker Registrierung fehlgeschlagen:", err);
+        });
+      });
+    }
+
+    renderActivities();
+  </script>
+</body>
+</html>
